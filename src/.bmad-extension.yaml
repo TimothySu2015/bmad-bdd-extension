@@ -1,0 +1,60 @@
+name: "BDD Story-Driven Development Extension"
+version: "1.0.0"
+description: "整合完整的 BDD 工作流程到 BMad 開發環境"
+author: "Your Name"
+license: "MIT"
+
+# BMad 相容性
+compatibility:
+  bmad_versions: ["4.x", "5.x"]
+  tested_versions: ["4.1.0", "4.2.0"]
+  
+# 擴展提供的資源
+provides:
+  agents:
+    - name: "bdd-sm"
+      description: "BDD 專精的 Scrum Master"
+      file: "agents/bdd-sm.md"
+  
+  tasks:
+    - name: "create-bdd-story"  
+      description: "建立包含完整 BDD 場景的 Story"
+      file: "tasks/create-bdd-story.md"
+    - name: "bdd-integration"
+      description: "BMad 與 BDD 流程整合任務"
+      file: "tasks/bdd-integration.md"
+  
+  workflows:
+    - name: "bdd-development"
+      description: "BDD 驅動開發工作流程"
+      file: "workflows/bdd-development.md"
+  
+  templates:
+    - name: "bdd-story-template"
+      description: "BDD Story 模板"
+      file: "templates/bdd-story-template.md"
+    - name: "bdd-test-template"
+      description: "BDD 測試檔案模板"
+      file: "templates/bdd-test-template.md"
+
+# 依賴的 BMad 核心組件
+dependencies:
+  required_agents:
+    - "bmad-orchestrator"
+    - "dev"
+  optional_agents:
+    - "pm"
+    - "architect" 
+    - "qa"
+
+# 安裝配置
+installation:
+  auto_register: true
+  backup_existing: true
+  post_install_check: true
+
+# 升級設定
+upgrade:
+  check_compatibility: true
+  auto_migrate_config: true
+  backup_before_upgrade: true

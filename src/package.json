@@ -1,0 +1,140 @@
+{
+  "name": "bmad-bdd-extension",
+  "version": "1.0.0",
+  "description": "BDD (Behavior-Driven Development) extension for BMad Method - Integrates complete BDD workflow into BMad development environment",
+  "main": "index.js",
+  "scripts": {
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage",
+    "test:compatibility": "bash scripts/test-compatibility.sh",
+    "test:integration": "bash scripts/test-integration.sh",
+    "dev": "nodemon --watch . --exec 'npm run test'",
+    "build": "bash scripts/build-extension.sh",
+    "install-to-project": "bash scripts/install-to-project.sh",
+    "uninstall-from-project": "bash scripts/uninstall-from-project.sh",
+    "validate-config": "node scripts/validate-config.js",
+    "check-bmad-compatibility": "node scripts/check-compatibility.js",
+    "generate-docs": "bash scripts/generate-docs.sh",
+    "lint": "eslint . --ext .js,.md",
+    "lint:fix": "eslint . --ext .js,.md --fix",
+    "release": "standard-version",
+    "precommit": "lint-staged"
+  },
+  "keywords": [
+    "bmad",
+    "bdd",
+    "behavior-driven-development",
+    "tdd",
+    "test-driven-development",
+    "agile",
+    "scrum",
+    "story-driven-development",
+    "ai-development",
+    "automation"
+  ],
+  "author": {
+    "name": "Your Name",
+    "email": "your.email@example.com",
+    "url": "https://github.com/your-username"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/your-username/bmad-bdd-extension#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/your-username/bmad-bdd-extension.git"
+  },
+  "bugs": {
+    "url": "https://github.com/your-username/bmad-bdd-extension/issues"
+  },
+  "engines": {
+    "node": ">=14.0.0",
+    "npm": ">=6.0.0"
+  },
+  "files": [
+    "agents/",
+    "tasks/",
+    "workflows/", 
+    "templates/",
+    "adapters/",
+    "scripts/",
+    "docs/",
+    ".bmad-extension.yaml",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "dependencies": {
+    "yaml": "^2.3.4",
+    "handlebars": "^4.7.8",
+    "chalk": "^4.1.2",
+    "inquirer": "^8.2.6",
+    "fs-extra": "^11.1.1",
+    "semver": "^7.5.4"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "nodemon": "^3.0.1",
+    "eslint": "^8.52.0",
+    "eslint-plugin-markdown": "^3.0.1",
+    "lint-staged": "^15.0.2",
+    "standard-version": "^9.5.0",
+    "husky": "^8.0.3",
+    "@types/jest": "^29.5.7"
+  },
+  "peerDependencies": {
+    "bmad-method": ">=4.0.0"
+  },
+  "bmadExtension": {
+    "name": "BDD Story-Driven Development",
+    "version": "1.0.0",
+    "compatibility": {
+      "bmadVersions": ["4.x", "5.x"],
+      "testedVersions": ["4.1.0", "4.2.0"]
+    },
+    "provides": {
+      "agents": ["bdd-sm"],
+      "tasks": ["create-bdd-story", "bdd-integration"],
+      "workflows": ["bdd-development"],
+      "templates": ["bdd-story-template", "bdd-test-template"]
+    },
+    "installation": {
+      "autoRegister": true,
+      "backupExisting": true,
+      "postInstallCheck": true
+    }
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "collectCoverageFrom": [
+      "scripts/**/*.js",
+      "!scripts/build-*.js",
+      "!**/node_modules/**"
+    ],
+    "coverageDirectory": "coverage",
+    "coverageReporters": [
+      "text",
+      "lcov",
+      "html"
+    ],
+    "testMatch": [
+      "**/tests/**/*.test.js",
+      "**/tests/**/*.spec.js"
+    ]
+  },
+  "lint-staged": {
+    "*.js": [
+      "eslint --fix",
+      "jest --bail --findRelatedTests"
+    ],
+    "*.md": [
+      "eslint --fix"
+    ]
+  },
+  "husky": {
+    "hooks": {
+      "pre-commit": "lint-staged",
+      "commit-msg": "commitlint -E HUSKY_GIT_PARAMS"
+    }
+  }
+}
