@@ -42,9 +42,9 @@ echo -e "${BLUE}🎯 目標專案: $TARGET_PROJECT${NC}"
 # 檢查是否為有效的 BMad 專案
 echo -e "${BLUE}🔍 檢查 BMad 專案結構...${NC}"
 
-BMAD_CORE_PATH="$TARGET_PROJECT/bmad-core"
+BMAD_CORE_PATH="$TARGET_PROJECT/.bmad-core"
 if [ ! -d "$BMAD_CORE_PATH" ]; then
-    echo -e "${RED}❌ 這不是一個有效的 BMad 專案 (缺少 bmad-core 資料夾)${NC}"
+    echo -e "${RED}❌ 這不是一個有效的 BMad 專案 (缺少 .bmad-core 資料夾)${NC}"
     exit 1
 fi
 
@@ -165,6 +165,7 @@ echo -e "${GREEN}✅ 版本適配器已安裝${NC}"
 # 安裝步驟 6: 安裝擴展配置
 echo -e "${BLUE}⚙️ 配置擴展設定...${NC}"
 cp ".bmad-extension.yaml" "$TARGET_PROJECT/"
+cp "config.yaml" "$TARGET_PROJECT/"
 
 # 根據偵測到的 BMad 版本調整配置
 if [ "$BMAD_VERSION" != "unknown" ]; then
@@ -173,6 +174,45 @@ if [ "$BMAD_VERSION" != "unknown" ]; then
 fi
 
 echo -e "${GREEN}✅ 擴展配置已安裝${NC}"
+
+# 檢查 Claude Code 安裝
+echo -e "${BLUE}🔍 檢查 Claude Code 安裝...${NC}"
+
+CLAUDE_CODE_INSTALLED=false
+CLAUDE_COMMANDS_PATH=""
+
+# 檢查常見的 Claude Code 安裝路徑
+POSSIBLE_CLAUDE_PATHS=(
+    "$TARGET_PROJECT/.claude/commands/BMad/agents"
+    "$HOME/.claude/commands/BMad/agents"
+    "$HOME/.config/claude/commands/BMad/agents"
+)
+
+for path in "${POSSIBLE_CLAUDE_PATHS[@]}"; do
+    if [ -d "$path" ]; then
+        CLAUDE_CODE_INSTALLED=true
+        CLAUDE_COMMANDS_PATH="$path"
+        echo -e "${GREEN}✅ 找到 Claude Code 命令路徑: $path${NC}"
+        break
+    fi
+done
+
+if [ "$CLAUDE_CODE_INSTALLED" = false ]; then
+    echo -e "${YELLOW}ℹ️  未檢測到 Claude Code。跳過 Claude Code 斜線命令安裝。${NC}"
+    echo -e "${YELLOW}   BDD 擴展仍可通過 *agent bdd-sm 命令使用。${NC}"
+else
+    # 安裝 Claude Code 斜線命令
+    echo -e "${BLUE}⚡ 安裝 Claude Code 斜線命令...${NC}"
+    SOURCE_CLAUDE_COMMAND="claude-commands/bdd-sm.md"
+    
+    if [ -f "$SOURCE_CLAUDE_COMMAND" ]; then
+        cp "$SOURCE_CLAUDE_COMMAND" "$CLAUDE_COMMANDS_PATH/"
+        echo -e "${GREEN}✅ Claude Code 斜線命令已安裝${NC}"
+        echo -e "${GREEN}   重啟後 /BMad\\agents:bdd-sm 將可用${NC}"
+    else
+        echo -e "${YELLOW}⚠️  Claude Code 命令檔案未找到: $SOURCE_CLAUDE_COMMAND${NC}"
+    fi
+fi
 
 # 安裝步驟 7: 建立必要資料夾
 echo -e "${BLUE}📁 建立專案結構...${NC}"
@@ -187,6 +227,20 @@ if [ -d "scripts" ]; then
 fi
 
 echo -e "${GREEN}✅ 專案結構已建立${NC}"
+
+# 安裝步驟 8: 安裝 Copilot chatmode 檔案
+echo -e "${BLUE}💬 安裝 Copilot chatmode 檔案...${NC}"
+CHATMODES_PATH="$TARGET_PROJECT/.github/chatmodes"
+mkdir -p "$CHATMODES_PATH"
+SOURCE_CHATMODE="chatmodes/bdd-sm.chatmode.md"
+
+if [ -f "$SOURCE_CHATMODE" ]; then
+    cp "$SOURCE_CHATMODE" "$CHATMODES_PATH/"
+    echo -e "${GREEN}✅ Copilot chatmode 已安裝${NC}"
+    echo -e "${GREEN}   BDD Scrum Master chatmode 可在 GitHub Copilot 中使用${NC}"
+else
+    echo -e "${YELLOW}⚠️  Chatmode 檔案未找到: $SOURCE_CHATMODE${NC}"
+fi
 
 # 驗證安裝
 echo -e "${BLUE}🔍 驗證安裝...${NC}"

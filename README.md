@@ -39,26 +39,97 @@
 
 ### 安裝步驟
 
+#### 自動安裝 (推薦)
+
 1. **克隆擴展套件**
    ```bash
    git clone <repository-url> bmad-bdd-extension
-   cd bmad-bdd-extension
+   cd bmad-bdd-extension/src
    ```
 
-2. **整合到專案**
+2. **執行安裝腳本**
+
+   **Windows (PowerShell):**
+   ```powershell
+   .\scripts\install-to-project.ps1 -TargetProject "C:\path\to\your\bmad-project"
+   ```
+
+   **Linux/macOS (Bash):**
    ```bash
-   # 在您的 BMad 專案中
-   cp -r bmad-bdd-extension/agents/* bmad-core/agents/
-   cp -r bmad-bdd-extension/tasks/* bmad-core/tasks/
-   cp -r bmad-bdd-extension/workflows/* bmad-core/workflows/
-   cp bmad-bdd-extension/.bmad-extension.yaml .
+   ./scripts/install-to-project.sh /path/to/your/bmad-project
    ```
 
-3. **驗證安裝**
+3. **完成安裝**
+   - 安裝腳本會自動檢測您的 BMad 版本
+   - 自動配置所有必要的文件和資料夾
+   - 如果檢測到 Claude Code，會自動安裝斜線命令支援
+   - 自動安裝 GitHub Copilot chatmode 支援
+
+#### 手動安裝
+
+如果您偏好手動安裝或需要自定義配置：
+
+1. **克隆擴展套件**
+   ```bash
+   git clone <repository-url> bmad-bdd-extension
+   cd bmad-bdd-extension/src
+   ```
+
+2. **複製核心文件**
+   ```bash
+   # 複製代理人文件
+   cp agents/bdd-sm.md path/to/your/project/.bmad-core/agents/
+
+   # 複製任務文件
+   cp tasks/*.md path/to/your/project/.bmad-core/tasks/
+
+   # 複製工作流程文件
+   cp workflows/bdd-development.md path/to/your/project/.bmad-core/workflows/
+
+   # 複製模板文件
+   cp templates/*.md path/to/your/project/templates/
+
+   # 複製適配器文件
+   cp adapters/bmad-adapter.md path/to/your/project/.bmad-core/adapters/
+
+   # 複製配置文件
+   cp .bmad-extension.yaml path/to/your/project/
+   cp config.yaml path/to/your/project/
+   ```
+
+3. **選擇性安裝額外支援**
+   ```bash
+   # 安裝 Claude Code 斜線命令支援（如果使用 Claude Code）
+   cp claude-commands/bdd-sm.md path/to/your/project/.claude/commands/BMad/agents/
+
+   # 安裝 GitHub Copilot chatmode 支援
+   cp chatmodes/bdd-sm.chatmode.md path/to/your/project/.github/chatmodes/
+   ```
+
+4. **驗證安裝**
    ```bash
    # 測試 BDD 擴展載入
    ./scripts/test-installation.sh
    ```
+
+#### 安裝後使用方式
+
+安裝完成後，您有多種方式使用 BDD 擴展：
+
+1. **BMad 標準命令**
+   ```bash
+   *agent bdd-sm
+   *help  # 查看可用命令
+   ```
+
+2. **Claude Code 斜線命令** (如果已安裝 Claude Code)
+   ```
+   /BMad\agents:bdd-sm
+   ```
+
+3. **GitHub Copilot chatmode** (在支援的編輯器中)
+   - 選擇 "BDD Scrum Master" chatmode
+   - 直接開始 BDD 開發流程
 
 ### 基本使用
 
@@ -165,22 +236,30 @@ development_recommendation:
 
 ```
 bmad-bdd-extension/
-├── agents/                     # BDD 專用代理人
-│   └── bdd-sm.md              # BDD Scrum Master
-├── tasks/                      # BDD 相關任務
-│   ├── create-bdd-story.md    # 建立 BDD Story
-│   └── bdd-integration.md     # BMad 整合任務
-├── workflows/                  # BDD 工作流程定義
-│   └── bdd-development.md     # 完整 BDD 開發流程
-├── templates/                  # Story 和測試模板
-│   ├── bdd-story-template.md  # BDD Story 模板
-│   └── bdd-test-template.md   # BDD 測試模板
-├── adapters/                   # 版本適配器
-│   └── bmad-adapter.md        # BMad 版本適配
-├── scripts/                    # 自動化腳本
+├── src/                        # 擴展源碼
+│   ├── agents/                 # BDD 專用代理人
+│   │   └── bdd-sm.md          # BDD Scrum Master
+│   ├── tasks/                  # BDD 相關任務
+│   │   ├── create-bdd-story.md # 建立 BDD Story
+│   │   └── bdd-integration.md  # BMad 整合任務
+│   ├── workflows/              # BDD 工作流程定義
+│   │   └── bdd-development.md  # 完整 BDD 開發流程
+│   ├── templates/              # Story 和測試模板
+│   │   └── bdd-story-template.md # BDD Story 模板
+│   ├── adapters/               # 版本適配器
+│   │   └── bmad-adapter.md     # BMad 版本適配
+│   ├── claude-commands/        # Claude Code 斜線命令
+│   │   └── bdd-sm.md          # BDD 斜線命令
+│   ├── chatmodes/              # GitHub Copilot chatmode
+│   │   └── bdd-sm.chatmode.md  # BDD chatmode 定義
+│   ├── scripts/                # 自動化安裝腳本
+│   │   ├── install-to-project.ps1  # Windows 安裝腳本
+│   │   └── install-to-project.sh   # Linux/macOS 安裝腳本
+│   ├── .bmad-extension.yaml    # 擴展配置
+│   └── config.yaml            # BMad 擴展配置
 ├── docs/                       # 文件和指南
 ├── tests/                      # 擴展測試
-└── .bmad-extension.yaml       # 擴展配置
+└── README.md                   # 使用說明
 ```
 
 ## 🧪 測試和驗證
@@ -269,8 +348,12 @@ npm run dev
 ### v1.0.0 (2025-08-22)
 - ✨ 初始發布
 - 🧪 完整 BDD 工作流程支援
-- 🔄 BMad v4.x 完全相容
-- 🛡️ 版本適配機制
+- 🔄 BMad v4.x/5.x 完全相容
+- 🛡️ 自動版本適配機制
+- 🪟 Windows PowerShell 自動安裝腳本
+- 🐧 Linux/macOS Bash 自動安裝腳本
+- ⚡ Claude Code 斜線命令支援
+- 💬 GitHub Copilot chatmode 整合
 - 📋 完整文件和範例
 
 ---

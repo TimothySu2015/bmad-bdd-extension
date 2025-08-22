@@ -1,0 +1,80 @@
+# BMad BDD Extension Configuration
+# Powered by BMAD™ Core
+
+name: "bmad-bdd-extension"
+version: "1.0.0"
+shortTitle: "BDD Story-Driven Development"
+description: |
+  AI-powered BDD (Behavior-Driven Development) extension for BMad Method. 
+  Integrates complete story-driven development workflow with scenario-first approach.
+  Perfect for complex business logic requiring behavior-driven development.
+
+type: expansion-pack
+category: development-methodology
+
+features:
+  agents: 1
+  workflows: 1 
+  templates: 1
+  tasks: 2
+  quality_checklists: 1
+  
+capabilities:
+  - BDD scenario creation and validation
+  - Story-driven technical requirement derivation
+  - Just-in-Time API design from scenarios
+  - Complete integration with BMad planning workflow
+  - TDD/BDD development process guidance
+
+agents:
+  - id: bdd-sm
+    name: "BDD Scrum Master"
+    title: "BDD Story-Driven Development Specialist"
+    icon: "🧪📋"
+    description: "Expert in converting BMad planning documents into executable BDD Stories"
+    whenToUse: "Use for BDD scenario creation, story-driven development, and when complex business logic requires behavior-driven approach"
+    specialties:
+      - BDD scenario design
+      - Technical requirements derivation
+      - Story completeness assurance
+      - BMad architecture integration
+
+workflows:
+  - id: bdd-development
+    name: "BDD Story-Driven Development Workflow"
+    description: "Complete BDD development workflow integrating with BMad planning phase"
+    phases:
+      - "BMad Planning (PM + Architect)"
+      - "Development Approach Selection"
+      - "BDD Story Creation"
+      - "TDD Implementation"
+      - "Quality Assurance"
+
+tasks:
+  - id: create-bdd-story
+    name: "Create BDD Story"
+    description: "Complete workflow for creating BDD-driven stories with scenarios"
+    
+  - id: bdd-integration
+    name: "BDD Integration Task"
+    description: "Handles development approach selection and BMad integration logic"
+
+templates:
+  - id: bdd-story-template
+    name: "BDD Story Template"
+    description: "Handlebars template for generating complete BDD stories"
+    format: handlebars
+
+compatibility:
+  bmadVersions: ["4.x", "5.x"]
+  testedVersions: ["4.1.0", "4.2.0"]
+  minimumVersion: "4.0.0"
+
+installation:
+  type: "extension"
+  autoRegister: true
+  backupExisting: true
+
+author: "BDD Extension Team"
+license: "MIT"
+repository: "https://github.com/your-username/bmad-bdd-extension"
