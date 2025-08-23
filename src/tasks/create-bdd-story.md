@@ -1,64 +1,146 @@
 <!-- Powered by BDD Extension for BMad -->
 
-# 建立 BDD Story 任務
+# Create BDD Story Task
 
-## ⚠️ 任務執行規則 ⚠️
+## ⚠️ Task Execution Rules ⚠️
 
-**這是可執行的工作流程 - 不是參考資料**
+**This is an executable workflow - not reference material**
 
-當此任務被調用時:
-1. **必須按步驟執行** - 每個階段都必須完成
-2. **必須與使用者互動** - 確認需求和驗證輸出
-3. **必須產生實際檔案** - 在 docs/stories/ 建立 Story 檔案
-4. **必須遵循 BDD 原則** - 場景先行，技術需求後導
+When this task is invoked:
+1. **Must execute step by step** - Each phase must be completed
+2. **Must interact with user** - Confirm requirements and verify output
+3. **Must generate actual files** - Create Story files in docs/stories/
+4. **Must follow BDD principles** - Scenarios first, technical requirements derived later
 
-## 任務目標
+## Task Objective
 
-基於 BMad 的 PRD 和架構設計，建立包含完整 BDD 場景的 Story 檔案，遵循 ToDoListBDD 的完整工作流程。
+Based on BMad PRD and architecture design, create Story files containing complete BDD scenarios, following comprehensive BDD-driven workflow.
 
-## 階段 1: 環境檢查和文件載入
+## Phase 1: Environment Check and Document Loading
 
-### 1.1 檢查專案結構
+### 1.1 Check Project Structure
 ```bash
-# 驗證必要檔案存在
-[ -f "docs/prd.md" ] && echo "✅ PRD 文件存在" || echo "❌ 缺少 PRD 文件"
-[ -f "docs/architecture.md" ] && echo "✅ 架構文件存在" || echo "❌ 缺少架構文件"
+# Verify required files exist
+[ -f "docs/prd.md" ] && echo "✅ PRD file exists" || echo "❌ PRD file missing"
+[ -f "docs/architecture.md" ] && echo "✅ Architecture file exists" || echo "❌ Architecture file missing"
 [ -d "docs/stories" ] || mkdir -p "docs/stories"
 ```
 
-### 1.2 載入 BMad 規劃文件
-- **讀取 PRD**: 載入 `docs/prd.md` 分析功能需求
-- **讀取架構**: 載入 `docs/architecture.md` 了解技術架構
-- **識別範圍**: 確定當前要建立的 Story 範圍
+### 1.2 Load BMad Planning Documents
+**Load based on core-config.yaml settings**:
+- **Read PRD**: 
+  - If prdSharded=true: Load sharded files from `docs/prd/`
+  - If prdSharded=false: Load `docs/prd.md`
+- **Read Architecture**: 
+  - If architectureSharded=true: Load sharded files from `docs/architecture/`
+  - If architectureSharded=false: Load `docs/architecture.md`
+- **Analyze Existing Stories**: Scan existing Stories in `docs/stories/`
+- **Identify Scope**: Determine Story creation scope based on loading mode
 
-## 階段 2: 需求分析 (與使用者互動)
+## Phase 2: Requirements Analysis (User Interaction Mode Selection)
 
-### 2.1 功能需求識別
-**詢問使用者**:
+### 2.1 Work Mode Selection
+**First ask user's preferred work mode**:
 ```
-請告訴我您要建立哪個功能的 BDD Story：
+Please select BDD Story creation mode:
 
-1. 從 PRD 中的功能需求選擇 (FR1, FR2, FR3...)
-2. 或者直接描述功能需求
+1. 📋 Interactive Mode - Step-by-step interactive guidance with detailed confirmation
+2. ⚡ One-time Mode - Provide complete information at once, rapid generation
 
-請輸入您的選擇：
+Please enter mode number (1 or 2):
 ```
 
-### 2.2 需求分析和確認
-基於使用者輸入，分析以下內容並**與使用者確認**:
+### 2.2 Functional Requirements Identification (Based on Selected Mode)
 
-**功能分析結果**:
-- **使用者角色**: 誰會使用此功能？
-- **核心價值**: 這個功能解決什麼問題？
-- **使用情境**: 在什麼情況下使用？
-- **成功標準**: 如何判斷功能成功？
+#### Interactive Mode (Mode 1):
+**Step-by-step guided inquiry**:
+```
+Please tell me which function's BDD Story you want to create:
 
-**向使用者確認**: "以上分析是否正確？是否需要調整？"
+1. Select from PRD functional requirements (FR1, FR2, FR3...)
+2. Select from architecture document functional modules
+3. Directly describe functional requirements
 
-## 階段 3: BDD 場景撰寫 (核心階段)
+Please enter your selection:
+```
 
-### 3.1 撰寫 BDD 場景
-**遵循 ToDoListBDD 的場景格式**:
+**Subsequent Steps**: Conduct detailed requirements elicitation and step-by-step confirmation based on selection
+
+#### One-time Mode (Mode 2):
+**Smart generation based on existing project documents**:
+
+**Step 1: Auto-load project documents**
+```bash
+# Automatically scan and load available documents
+- Read PRD: docs/prd.md or docs/prd/ (sharded)
+- Read Architecture: docs/architecture.md or docs/architecture/ (sharded)  
+- Analyze existing Stories: existing files in docs/stories/
+- Identify functional requirements: extract FR1, FR2, FR3... from PRD
+```
+
+**Step 2: Provide function list for selection**
+```
+Based on PRD analysis, discovered the following functional requirements:
+
+Select from PRD functional requirements:
+1. FR1: [Function name and description extracted from PRD]
+2. FR2: [Function name and description extracted from PRD]  
+3. FR3: [Function name and description extracted from PRD]
+...
+
+Or select from architecture modules:
+A. [Module name]: [Module function description]
+B. [Module name]: [Module function description]
+...
+
+Please select number or enter custom function name:
+```
+
+**Step 3: Smart supplement of missing information**
+Only ask if PRD information is insufficient:
+```
+Auto-extracted from PRD:
+✅ Function name: [Auto-extracted]
+✅ User role: [Auto-extracted]  
+✅ Core objective: [Auto-extracted]
+
+Information that needs supplementing:
+❓ Special business rules: [If there are special logic please explain, otherwise press Enter to skip]
+❓ Technical constraint conditions: [If there are special constraints please explain, otherwise press Enter to skip]
+```
+
+### 2.3 Mode-specific Processing Flow
+
+#### Interactive Mode Processing Flow:
+1. Step-by-step detailed requirements elicitation
+2. Confirm with user at each phase
+3. Guide BDD scenario design thinking
+4. Provide recommendations and best practices
+5. Confirm Decision Table requirements
+
+#### One-time Mode Processing Flow:
+1. Auto-load and parse PRD, architecture documents
+2. Extract functional requirements and provide selection list
+3. Auto-generate BDD scenarios based on selected function
+4. Intelligently judge Decision Table requirements based on complexity
+5. Only ask for supplemental information when necessary
+6. Rapidly generate complete and accurate Story
+
+### 2.4 Requirements Analysis and Confirmation (Common to All Modes)
+Based on user input and selected mode, analyze the following content:
+
+**Function Analysis Results**:
+- **User Role**: Who will use this function?
+- **Core Value**: What problem does this function solve?
+- **Usage Context**: In what situations is it used?
+- **Success Criteria**: How to judge if the function is successful?
+
+**Confirm with User**: "Is the above analysis correct? Does it need adjustment?"
+
+## Phase 3: BDD Scenario Writing (Core Phase)
+
+### 3.1 Write BDD Scenarios
+**Follow standard BDD scenario format**:
 
 ```gherkin
 Feature: [功能名稱]
@@ -100,6 +182,24 @@ Scenario: [額外使用情境場景]
 - [ ] 與功能需求一致
 
 **向使用者展示場景並確認**: "請檢查 BDD 場景是否符合您的預期"
+
+### 3.3 Decision Table 智能分析 (新增)
+**智能判斷是否需要 Decision Table**:
+- 掃描 BDD 場景中的複雜邏輯（多個 Given 條件組合、複雜 When-Then 關係）
+- 識別可能需要完整邏輯覆蓋的業務規則
+- 如偵測到複雜邏輯，提示使用者是否建立 Decision Table
+
+**如需建立 Decision Table**:
+1. **建立檔案**: `docs/decision-tables/[story-number].[story-title].dt.md`
+2. **分析邏輯**: 從 BDD 場景提取條件和動作
+3. **建立矩陣**: 產生完整的條件-結果對應表
+4. **初次一致性檢查**: 確保 DT 與 BDD 場景一致
+
+### 3.4 場景與矩陣整合驗證
+**雙重驗證機制**:
+- BDD 場景 ↔ Decision Table 邏輯一致性檢查
+- 向使用者確認整合結果是否正確
+- 記錄 Decision Table 檔案路徑於 Story 中
 
 ## 階段 4: 技術需求推導
 
@@ -165,7 +265,7 @@ Scenario: [額外使用情境場景]
 
 **必須使用 BDD Story 模板** (`templates/bdd-story-template.md`) 並填寫以下欄位:
 
-**檔案內容結構** (符合 ToDoListBDD 3.3.story.md 格式):
+**File Content Structure** (compatible with BMad Story format):
 ```markdown
 # Story [編號]: [功能標題]
 
@@ -224,6 +324,20 @@ Feature: [功能名稱]
 [完整的 BDD 場景]
 ```
 
+### Decision Table 邏輯矩陣
+
+**Decision Table 檔案**: `docs/decision-tables/[story-number].[story-title].dt.md`
+
+**業務邏輯完整性**:
+- ✅ Decision Table 已建立並與 BDD 場景一致
+- ✅ 所有邏輯分支已完整覆蓋
+- ✅ 測試案例矩陣已驗證無誤
+
+**DEV 實作指引**:
+- **前端邏輯**: 參考 Decision Table 實作完整條件判斷
+- **後端邏輯**: 基於 DT 規則實作業務邏輯  
+- **測試案例**: 必須覆蓋 Decision Table 中所有規則組合
+
 ### 架構設計考量 [Source: architecture.md]
 
 [基於場景推導的架構設計細節]
@@ -280,7 +394,7 @@ Gate: PENDING → [待建立 Gate 檔案]
 告知使用者如何進行下一步:
 
 ```
-✅ BDD Story 建立完成！檔案已符合 ToDoListBDD 格式標準！
+✅ BDD Story creation completed! Files comply with BMad Story format standards!
 
 生成的 Story 檔案: docs/stories/[story-file].md
 
@@ -297,7 +411,7 @@ BMad Dev 代理人會基於這個完整的 BDD Story 進行:
 - 前端功能實作 (符合驗收條件)
 - 確保所有 BDD 場景通過測試
 
-格式相容性: ✅ 符合現有 3.3.story.md 的完整結構和格式標準
+Format Compatibility: ✅ Complies with BMad Story complete structure and format standards
 ```
 
 ## 錯誤處理

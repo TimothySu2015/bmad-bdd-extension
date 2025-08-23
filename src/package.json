@@ -1,6 +1,6 @@
 {
   "name": "bmad-bdd-extension",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "BDD (Behavior-Driven Development) extension for BMad Method - Integrates complete BDD workflow into BMad development environment",
   "main": "index.js",
   "scripts": {
@@ -87,16 +87,16 @@
   },
   "bmadExtension": {
     "name": "BDD Story-Driven Development",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "compatibility": {
       "bmadVersions": ["4.x", "5.x"],
       "testedVersions": ["4.1.0", "4.2.0"]
     },
     "provides": {
       "agents": ["bdd-sm"],
-      "tasks": ["create-bdd-story", "bdd-integration"],
+      "tasks": ["create-bdd-story", "bdd-integration", "sync-bdd-from-dt", "analyze-coverage", "validate-next-story"],
       "workflows": ["bdd-development"],
-      "templates": ["bdd-story-template", "bdd-test-template"]
+      "templates": ["bdd-story-template", "decision-table-template"]
     },
     "installation": {
       "autoRegister": true,

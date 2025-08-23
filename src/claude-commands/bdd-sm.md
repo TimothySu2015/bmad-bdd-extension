@@ -62,10 +62,13 @@ persona:
     - Always remind users that commands require * prefix
 commands: # All commands require * prefix when used (e.g., *help, *create-bdd-story)
   help: Show this guide with available BDD commands and tasks
-  create-bdd-story: Execute complete BDD Story creation workflow
+  create-bdd-story: Execute complete BDD Story creation workflow with Decision Table integration
   analyze-requirements: Analyze BMad PRD functional requirements for BDD suitability
   derive-technical-specs: Derive technical specifications from BDD scenarios
   review-story: Check BDD scenario quality in existing stories
+  validate-story-consistency: Check consistency between BDD scenarios and Decision Tables
+  sync-bdd-from-dt: Synchronize BDD scenarios based on Decision Table rules
+  analyze-coverage: Analyze test coverage between BDD scenarios and Decision Tables
   list-stories: Display created BDD Stories
   status: Show current BDD Story creation progress
   exit: Return to BMad or exit session
@@ -75,17 +78,27 @@ help-display-template: |
 
   Core Commands:
   *help ............... Show this guide
-  *create-bdd-story ... Execute complete BDD Story creation workflow
+  *create-bdd-story ... Execute complete BDD Story creation workflow + Decision Table
+                       (選擇模式：📋 詢問模式 或 ⚡ 一次性模式)
   *analyze-requirements  Analyze BMad PRD functional requirements
   *review-story ....... Check BDD scenario quality in existing stories
   *status ............. Show current BDD Story creation progress
   *exit ............... Return to BMad or exit session
 
+  Decision Table Integration:
+  *validate-story-consistency  Check BDD ↔ Decision Table consistency
+  *sync-bdd-from-dt .......... Sync BDD scenarios from Decision Table
+  *analyze-coverage .......... Analyze test coverage completeness
+
   BDD Workflow Commands:
   *derive-technical-specs  Derive technical specifications from BDD scenarios
   *list-stories ....... Display created BDD Stories
 
-  💡 Tip: Use *create-bdd-story to start the complete BDD development process!
+  🚀 *create-bdd-story offers 2 modes:
+  📋 詢問模式 - Step-by-step interactive guidance
+  ⚡ 一次性模式 - Auto-analyze PRD/Architecture, smart selection
+
+  💡 Tip: Use *create-bdd-story for BDD + Decision Table integrated development!
 
 fuzzy-matching:
   - 85% confidence threshold
@@ -101,9 +114,13 @@ loading:
 dependencies:
   tasks:
     - create-bdd-story.md
+    - validate-story-consistency.md
+    - sync-bdd-from-dt.md
+    - analyze-coverage.md
     - bdd-integration.md
   templates:
     - bdd-story-template.md
+    - decision-table-template.md
   workflows:
     - bdd-development.md
   adapters:

@@ -2,8 +2,8 @@
 
 將完整的 BDD (Behavior-Driven Development) 工作流程整合到 BMad 開發環境中，提供場景驅動的開發體驗。
 
-![Version](https://img.shields.io/badge/version-1.0.0-blue)
-![BMad Compatibility](https://img.shields.io/badge/BMad-4.x%20%7C%205.x-green)
+![Version](https://img.shields.io/badge/version-1.1.0-blue)
+![BMad Compatibility](https://img.shields.io/badge/BMad-4.x%20%7C%205.x%20%7C%206.x-green)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
 ## 🎯 功能特色
@@ -19,6 +19,12 @@
 - Just-in-Time API 設計
 - 測試驅動開發 (TDD)
 
+### 📋 **Decision Table 智能整合**
+- 智能判斷複雜邏輯是否需要 Decision Table
+- BDD 場景 ↔ Decision Table 雙向同步
+- 完整邏輯覆蓋率分析和測試策略
+- 確保業務規則完整性和一致性
+
 ### 🔄 **靈活選擇**
 - 支援 BDD 開發和標準開發混用
 - 智能推薦開發方式
@@ -33,7 +39,7 @@
 
 ### 安裝需求
 
-- BMad v4.x 或更高版本
+- BMad v4.x 或更高版本 (推薦 v6.x 最新版本)
 - Node.js (用於腳本執行)
 - Git (用於版本控制)
 
@@ -87,7 +93,7 @@
    cp workflows/bdd-development.md path/to/your/project/.bmad-core/workflows/
 
    # 複製模板文件
-   cp templates/*.md path/to/your/project/templates/
+   cp templates/*.md path/to/your/project/.bmad-core/templates/
 
    # 複製適配器文件
    cp adapters/bmad-adapter.md path/to/your/project/.bmad-core/adapters/
@@ -155,13 +161,19 @@
 # 獲得智能建議和切換指引
 ```
 
-#### 3. 建立 BDD Story
+#### 3. 建立 BDD Story + Decision Table
 ```bash
 # 切換到 BDD Scrum Master
 *agent bdd-sm
 
-# 建立包含完整 BDD 場景的 Story
+# 建立包含完整 BDD 場景的 Story (智能判斷是否需要 Decision Table)
 *create-bdd-story --feature="用戶註冊"
+
+# 如果需要分析邏輯覆蓋率
+*analyze-coverage
+
+# 如果需要從 Decision Table 同步場景
+*sync-bdd-from-dt
 ```
 
 #### 4. 實作功能
@@ -175,49 +187,63 @@
 
 ## 📋 完整工作流程
 
-### BDD 開發流程
+### BDD + Decision Table 整合流程
 ```mermaid
 graph TD
     A[BMad 規劃] --> B[開發方式選擇]
     B --> C[BDD Story 建立]
-    C --> D[BDD 測試先行]
-    D --> E[TDD 開發實作]
-    E --> F[品質確保]
-    F --> G[功能交付]
+    C --> D[智能分析複雜度]
+    D --> E{需要 Decision Table?}
+    E -->|是| F[建立 Decision Table]
+    E -->|否| H[BDD 測試先行]
+    F --> G[BDD ↔ DT 一致性檢查]
+    G --> H[BDD 測試先行]
+    H --> I[TDD 開發實作]
+    I --> J[邏輯覆蓋率驗證]
+    J --> K[功能交付]
     
     A1[PM: PRD] --> A
     A2[Architect: 架構] --> A
     C1[BDD-SM: 場景設計] --> C
-    D1[Dev: 建立測試] --> D
-    E1[Dev: 實作功能] --> E
-    F1[QA: 測試驗證] --> F
+    F1[BDD-SM: DT 建立] --> F
+    G1[BDD-SM: 一致性驗證] --> G
+    H1[Dev: 建立測試] --> H
+    I1[Dev: 實作功能] --> I
+    J1[QA: 覆蓋率測試] --> J
 ```
 
 ### 與標準開發的比較
 
-| 階段 | BDD 開發 | 標準開發 |
+| 階段 | BDD + Decision Table 開發 | 標準開發 |
 |------|----------|----------|
 | **需求分析** | BMad PM + Architect | BMad PM + Architect |
-| **設計方式** | BDD 場景驅動設計 | 架構文件驅動設計 |
-| **開發流程** | 測試先行 TDD | 直接實作 |
-| **API 設計** | 基於場景 Just-in-Time | 基於架構預先設計 |
-| **測試策略** | BDD 測試 + 單元測試 | 單元測試 + 整合測試 |
-| **適用場景** | 複雜業務邏輯、核心功能 | 簡單功能、快速實作 |
+| **設計方式** | BDD 場景 + Decision Table 雙重驅動 | 架構文件驅動設計 |
+| **邏輯完整性** | Decision Table 確保 100% 邏輯覆蓋 | 依賴開發者經驗判斷 |
+| **開發流程** | 測試先行 TDD + 邏輯矩陣驗證 | 直接實作 |
+| **API 設計** | 基於場景 + DT 規則 Just-in-Time | 基於架構預先設計 |
+| **測試策略** | BDD 測試 + DT 規則測試 + 單元測試 | 單元測試 + 整合測試 |
+| **適用場景** | 複雜業務邏輯、多條件判斷、核心功能 | 簡單功能、快速實作 |
 
 ## 🔧 進階配置
 
-### 自定義 BDD Story 模板
+### 自定義模板
 
+#### BDD Story 模板
 1. 編輯 `templates/bdd-story-template.md`
 2. 調整場景格式或新增自定義欄位
 3. 重新載入 BDD-SM 代理人
+
+#### Decision Table 模板
+1. 編輯 `templates/decision-table-template.md`
+2. 自定義條件和動作的格式
+3. 調整邏輯分析的結構
 
 ### BMad 版本適配
 
 ```yaml
 # .bmad-extension.yaml
 compatibility:
-  bmad_versions: ["4.x", "5.x"]
+  bmad_versions: ["4.x", "5.x", "6.x"]
   auto_adapt: true
   check_on_startup: true
 ```
@@ -241,11 +267,15 @@ bmad-bdd-extension/
 │   │   └── bdd-sm.md          # BDD Scrum Master
 │   ├── tasks/                  # BDD 相關任務
 │   │   ├── create-bdd-story.md # 建立 BDD Story
-│   │   └── bdd-integration.md  # BMad 整合任務
+│   │   ├── bdd-integration.md  # BMad 整合任務
+│   │   ├── sync-bdd-from-dt.md # 從 Decision Table 同步 BDD 場景
+│   │   ├── analyze-coverage.md # 分析邏輯覆蓋率
+│   │   └── validate-next-story.md # 驗證 Story 完整性
 │   ├── workflows/              # BDD 工作流程定義
 │   │   └── bdd-development.md  # 完整 BDD 開發流程
 │   ├── templates/              # Story 和測試模板
-│   │   └── bdd-story-template.md # BDD Story 模板
+│   │   ├── bdd-story-template.md # BDD Story 模板
+│   │   └── decision-table-template.md # Decision Table 模板
 │   ├── adapters/               # 版本適配器
 │   │   └── bmad-adapter.md     # BMad 版本適配
 │   ├── claude-commands/        # Claude Code 斜線命令
@@ -277,8 +307,11 @@ npm run test:integration
 ```
 
 ### 測試涵蓋範圍
-- ✅ BMad v4.x 相容性
+- ✅ BMad v4.x-v6.x 相容性
 - ✅ BDD Story 建立流程
+- ✅ Decision Table 智能分析
+- ✅ BDD ↔ DT 一致性檢查
+- ✅ 邏輯覆蓋率分析
 - ✅ 代理人切換機制
 - ✅ 模板渲染功能
 - ✅ 錯誤處理機制
@@ -345,16 +378,27 @@ npm run dev
 
 ## 📈 版本更新
 
-### v1.0.0 (2025-08-22)
+### v1.1.0 (2025-08-23)
+- 📋 **Decision Table 智能整合** - 新增完整的 Decision Table 支援
+  - 智能判斷複雜邏輯是否需要 Decision Table
+  - BDD 場景 ↔ Decision Table 雙向同步功能
+  - 完整邏輯覆蓋率分析和測試策略
+  - Decision Table 模板和一致性驗證
+  - 新增任務: `sync-bdd-from-dt`, `analyze-coverage`, `validate-next-story`
+- 🔧 安裝腳本修正和優化
+- 📚 文件更新，重點說明 Decision Table 整合流程
+
+### v1.0.0 (2025-08-23)
 - ✨ 初始發布
 - 🧪 完整 BDD 工作流程支援
-- 🔄 BMad v4.x/5.x 完全相容
+- 🔄 BMad v4.x/5.x/6.x 完全相容
 - 🛡️ 自動版本適配機制
 - 🪟 Windows PowerShell 自動安裝腳本
 - 🐧 Linux/macOS Bash 自動安裝腳本
 - ⚡ Claude Code 斜線命令支援
 - 💬 GitHub Copilot chatmode 整合
 - 📋 完整文件和範例
+- 🆕 支援最新 BMad v6.x 架構
 
 ---
 

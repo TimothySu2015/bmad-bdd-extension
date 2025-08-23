@@ -11,7 +11,7 @@ param(
 Write-Host ""
 Write-Host "================================================================" -ForegroundColor Blue
 Write-Host "                    BMad BDD Extension                         " -ForegroundColor Blue
-Write-Host "                   Windows Installation v1.0.0                " -ForegroundColor Blue
+Write-Host "                   Windows Installation v1.1.0                " -ForegroundColor Blue
 Write-Host "================================================================" -ForegroundColor Blue
 Write-Host ""
 
@@ -32,9 +32,11 @@ if (-Not (Test-Path $BmadCorePath)) {
     exit 1
 }
 
+# Check for required BMad core files
 $OrchestratorPath = Join-Path $BmadCorePath "agents\bmad-orchestrator.md"
-if (-Not (Test-Path $OrchestratorPath)) {
-    Write-Host "Error: BMad core files incomplete (missing bmad-orchestrator.md)" -ForegroundColor Red
+$MasterPath = Join-Path $BmadCorePath "agents\bmad-master.md"
+if (-Not (Test-Path $OrchestratorPath) -and -Not (Test-Path $MasterPath)) {
+    Write-Host "Error: BMad core files incomplete (missing bmad-orchestrator.md or bmad-master.md)" -ForegroundColor Red
     exit 1
 }
 
@@ -45,14 +47,17 @@ Write-Host "Detecting BMad version..." -ForegroundColor Blue
 
 $BmadVersion = "unknown"
 $VersionPath = Join-Path $BmadCorePath "version.yaml"
+$CoreConfigPath = Join-Path $BmadCorePath "core-config.yaml"
 if (Test-Path $VersionPath) {
     $content = Get-Content $VersionPath
     $versionLine = $content | Where-Object { $_ -match "version:" }
     if ($versionLine) {
         $BmadVersion = ($versionLine -split '"')[1]
     }
-} elseif ((Get-Content $OrchestratorPath) -match "workflow-guidance") {
-    $BmadVersion = "4.x"
+} elseif (Test-Path $CoreConfigPath) {
+    $BmadVersion = "6.x"
+} elseif ((Test-Path $OrchestratorPath) -and ((Get-Content $OrchestratorPath -ErrorAction SilentlyContinue) -match "workflow-guidance")) {
+    $BmadVersion = "4.x-5.x"
 } else {
     $BmadVersion = "3.x-or-older"
 }
@@ -64,11 +69,11 @@ Write-Host "Checking version compatibility..." -ForegroundColor Blue
 
 $Compatible = $true
 switch -Wildcard ($BmadVersion) {
-    "4.*" { 
-        Write-Host "SUCCESS: BMad v4.x fully compatible" -ForegroundColor Green
+    "6.*" { 
+        Write-Host "SUCCESS: BMad v6.x fully compatible (latest version)" -ForegroundColor Green
     }
-    "5.*" { 
-        Write-Host "WARNING: BMad v5.x requires adapter support" -ForegroundColor Yellow
+    "4.*" { 
+        Write-Host "SUCCESS: BMad v4.x-5.x fully compatible" -ForegroundColor Green
     }
     "3.*" { 
         Write-Host "ERROR: BMad v3.x not supported, please upgrade to v4.x or higher" -ForegroundColor Red
@@ -170,11 +175,28 @@ try {
     Write-Host "Installing task files..." -ForegroundColor Blue
     $TasksPath = Join-Path $BmadCorePath "tasks"
     New-Item -ItemType Directory -Path $TasksPath -Force | Out-Null
-    $SourceTask1 = Join-Path $SourceDir "tasks\create-bdd-story.md"
-    $SourceTask2 = Join-Path $SourceDir "tasks\bdd-integration.md"
-    Copy-Item $SourceTask1 $TasksPath -Force
-    Copy-Item $SourceTask2 $TasksPath -Force
-    Write-Host "SUCCESS: BDD task files installed" -ForegroundColor Green
+    
+    # Copy all task files
+    $TaskFiles = @(
+        "create-bdd-story.md",
+        "bdd-integration.md", 
+        "sync-bdd-from-dt.md",
+        "analyze-coverage.md",
+        "validate-next-story.md",
+        "validate-story-consistency.md"
+    )
+    
+    foreach ($taskFile in $TaskFiles) {
+        $SourceTask = Join-Path $SourceDir "tasks\$taskFile"
+        if (Test-Path $SourceTask) {
+            Copy-Item $SourceTask $TasksPath -Force
+            Write-Host "SUCCESS: $taskFile copied" -ForegroundColor Green
+        } else {
+            Write-Host "WARNING: $taskFile not found at $SourceTask" -ForegroundColor Yellow
+        }
+    }
+    
+    Write-Host "SUCCESS: BDD task files installation completed" -ForegroundColor Green
 
     # Step 3: Copy workflow files
     Write-Host "Installing workflow files..." -ForegroundColor Blue
@@ -186,15 +208,33 @@ try {
 
     # Step 4: Copy template files
     Write-Host "Installing template files..." -ForegroundColor Blue
-    $TemplatesPath = Join-Path $TargetProject "templates"
+    $TemplatesPath = Join-Path $BmadCorePath "templates"
     New-Item -ItemType Directory -Path $TemplatesPath -Force | Out-Null
+    
+    # Debug: Show paths being used
+    Write-Host "Source directory: $SourceDir" -ForegroundColor Cyan
+    Write-Host "Target templates path: $TemplatesPath" -ForegroundColor Cyan
+    
     $SourceTemplate1 = Join-Path $SourceDir "templates\bdd-story-template.md"
-    $SourceTemplate2 = Join-Path $SourceDir "templates\bdd-test-template.md"
-    Copy-Item $SourceTemplate1 $TemplatesPath -Force
+    $SourceTemplate2 = Join-Path $SourceDir "templates\decision-table-template.md"
+    
+    Write-Host "Copying template 1: $SourceTemplate1" -ForegroundColor Cyan
+    if (Test-Path $SourceTemplate1) {
+        Copy-Item $SourceTemplate1 $TemplatesPath -Force
+        Write-Host "SUCCESS: bdd-story-template.md copied" -ForegroundColor Green
+    } else {
+        Write-Host "WARNING: bdd-story-template.md not found at $SourceTemplate1" -ForegroundColor Yellow
+    }
+    
+    Write-Host "Copying template 2: $SourceTemplate2" -ForegroundColor Cyan
     if (Test-Path $SourceTemplate2) {
         Copy-Item $SourceTemplate2 $TemplatesPath -Force
+        Write-Host "SUCCESS: decision-table-template.md copied" -ForegroundColor Green
+    } else {
+        Write-Host "WARNING: decision-table-template.md not found at $SourceTemplate2" -ForegroundColor Yellow
     }
-    Write-Host "SUCCESS: BDD template files installed" -ForegroundColor Green
+    
+    Write-Host "SUCCESS: Template files installation completed" -ForegroundColor Green
 
     # Step 5: Copy adapter files
     Write-Host "Installing adapter files..." -ForegroundColor Blue
@@ -239,9 +279,17 @@ try {
 
     Write-Host "SUCCESS: Project structure created" -ForegroundColor Green
 
-    # Step 8: Install Claude Code slash command (if Claude Code is detected)
+    # Step 8: Install Claude Code integration files
+    Write-Host "Installing Claude Code integration files..." -ForegroundColor Blue
+    
+    # Install to .claude/commands/BMad/agents/ (direct agent loading)
+    $ClaudeAgentsPath = Join-Path $TargetProject ".claude\commands\BMad\agents"
+    New-Item -ItemType Directory -Path $ClaudeAgentsPath -Force | Out-Null
+    Copy-Item $SourceAgentFile $ClaudeAgentsPath -Force
+    Write-Host "SUCCESS: Agent installed to .claude directory" -ForegroundColor Green
+    
+    # Install Claude Code slash command (if Claude Code is detected)
     if ($ClaudeCodeInstalled) {
-        Write-Host "Installing Claude Code slash command..." -ForegroundColor Blue
         $SourceClaudeCommand = Join-Path $SourceDir "claude-commands\bdd-sm.md"
         
         if (Test-Path $SourceClaudeCommand) {
@@ -251,6 +299,8 @@ try {
         } else {
             Write-Host "WARNING: Claude Code command file not found: $SourceClaudeCommand" -ForegroundColor Yellow
         }
+    } else {
+        Write-Host "INFO: Claude Code not detected, but .claude agent files installed" -ForegroundColor Yellow
     }
 
     # Step 9: Install Copilot chatmode file
@@ -273,9 +323,17 @@ try {
     $VerificationPassed = $true
     $RequiredFiles = @(
         (Join-Path $BmadCorePath "agents\bdd-sm.md"),
+        (Join-Path $TargetProject ".claude\commands\BMad\agents\bdd-sm.md"),
         (Join-Path $BmadCorePath "tasks\create-bdd-story.md"),
+        (Join-Path $BmadCorePath "tasks\bdd-integration.md"),
+        (Join-Path $BmadCorePath "tasks\sync-bdd-from-dt.md"),
+        (Join-Path $BmadCorePath "tasks\analyze-coverage.md"),
+        (Join-Path $BmadCorePath "tasks\validate-next-story.md"),
+        (Join-Path $BmadCorePath "tasks\validate-story-consistency.md"),
         (Join-Path $BmadCorePath "workflows\bdd-development.md"),
-        (Join-Path $TargetProject ".bmad-extension.yaml")
+        (Join-Path $TargetProject ".bmad-extension.yaml"),
+        (Join-Path $BmadCorePath "templates\bdd-story-template.md"),
+        (Join-Path $BmadCorePath "templates\decision-table-template.md")
     )
 
     foreach ($file in $RequiredFiles) {

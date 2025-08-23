@@ -16,7 +16,7 @@ NC='\033[0m' # No Color
 echo -e "${BLUE}"
 echo "╔══════════════════════════════════════════════════════════════╗"
 echo "║                    BMad BDD Extension                        ║"
-echo "║                      安裝腳本 v1.0.0                         ║"
+echo "║                      安裝腳本 v1.1.0                         ║"
 echo "╚══════════════════════════════════════════════════════════════╝"
 echo -e "${NC}"
 
@@ -48,8 +48,9 @@ if [ ! -d "$BMAD_CORE_PATH" ]; then
     exit 1
 fi
 
-if [ ! -f "$BMAD_CORE_PATH/agents/bmad-orchestrator.md" ]; then
-    echo -e "${RED}❌ BMad 核心檔案不完整 (缺少 bmad-orchestrator.md)${NC}"
+# 檢查必要的 BMad 核心檔案
+if [ ! -f "$BMAD_CORE_PATH/agents/bmad-orchestrator.md" ] && [ ! -f "$BMAD_CORE_PATH/agents/bmad-master.md" ]; then
+    echo -e "${RED}❌ BMad 核心檔案不完整 (缺少 bmad-orchestrator.md 或 bmad-master.md)${NC}"
     exit 1
 fi
 
@@ -61,8 +62,10 @@ echo -e "${BLUE}🔍 偵測 BMad 版本...${NC}"
 BMAD_VERSION="unknown"
 if [ -f "$BMAD_CORE_PATH/version.yaml" ]; then
     BMAD_VERSION=$(grep "version:" "$BMAD_CORE_PATH/version.yaml" | cut -d'"' -f2)
-elif grep -q "workflow-guidance" "$BMAD_CORE_PATH/agents/bmad-orchestrator.md"; then
-    BMAD_VERSION="4.x"
+elif [ -f "$BMAD_CORE_PATH/core-config.yaml" ]; then
+    BMAD_VERSION="6.x"
+elif grep -q "workflow-guidance" "$BMAD_CORE_PATH/agents/bmad-orchestrator.md" 2>/dev/null; then
+    BMAD_VERSION="4.x-5.x"
 else
     BMAD_VERSION="3.x-or-older"
 fi
@@ -74,11 +77,11 @@ echo -e "${BLUE}🔄 檢查版本相容性...${NC}"
 
 COMPATIBLE=true
 case $BMAD_VERSION in
-    "4."*|"4.x")
-        echo -e "${GREEN}✅ BMad v4.x 完全相容${NC}"
+    "6."*|"6.x")
+        echo -e "${GREEN}✅ BMad v6.x 完全相容 (最新版本)${NC}"
         ;;
-    "5."*|"5.x")
-        echo -e "${YELLOW}⚠️  BMad v5.x 需要適配器支援${NC}"
+    "4."*|"4.x-5.x")
+        echo -e "${GREEN}✅ BMad v4.x-5.x 完全相容${NC}"
         ;;
     "3."*|"3.x-or-older")
         echo -e "${RED}❌ BMad v3.x 不受支援，請升級到 v4.x 或更高版本${NC}"
@@ -130,42 +133,50 @@ fi
 # 開始安裝
 echo -e "${BLUE}🚀 開始安裝 BDD 擴展...${NC}"
 
+# 取得腳本目錄和源碼目錄
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SOURCE_DIR="$(dirname "$SCRIPT_DIR")"
+
 # 安裝步驟 1: 複製代理人檔案
 echo -e "${BLUE}📁 安裝代理人檔案...${NC}"
 mkdir -p "$BMAD_CORE_PATH/agents"
-cp "agents/bdd-sm.md" "$BMAD_CORE_PATH/agents/"
+cp "$SOURCE_DIR/agents/bdd-sm.md" "$BMAD_CORE_PATH/agents/"
 echo -e "${GREEN}✅ BDD Scrum Master 代理人已安裝${NC}"
 
 # 安裝步驟 2: 複製任務檔案
 echo -e "${BLUE}📋 安裝任務檔案...${NC}"
 mkdir -p "$BMAD_CORE_PATH/tasks"
-cp "tasks/create-bdd-story.md" "$BMAD_CORE_PATH/tasks/"
-cp "tasks/bdd-integration.md" "$BMAD_CORE_PATH/tasks/"
+cp "$SOURCE_DIR/tasks/create-bdd-story.md" "$BMAD_CORE_PATH/tasks/"
+cp "$SOURCE_DIR/tasks/bdd-integration.md" "$BMAD_CORE_PATH/tasks/"
+[ -f "$SOURCE_DIR/tasks/analyze-coverage.md" ] && cp "$SOURCE_DIR/tasks/analyze-coverage.md" "$BMAD_CORE_PATH/tasks/"
+[ -f "$SOURCE_DIR/tasks/sync-bdd-from-dt.md" ] && cp "$SOURCE_DIR/tasks/sync-bdd-from-dt.md" "$BMAD_CORE_PATH/tasks/"
+[ -f "$SOURCE_DIR/tasks/validate-next-story.md" ] && cp "$SOURCE_DIR/tasks/validate-next-story.md" "$BMAD_CORE_PATH/tasks/"
+[ -f "$SOURCE_DIR/tasks/validate-story-consistency.md" ] && cp "$SOURCE_DIR/tasks/validate-story-consistency.md" "$BMAD_CORE_PATH/tasks/"
 echo -e "${GREEN}✅ BDD 任務檔案已安裝${NC}"
 
 # 安裝步驟 3: 複製工作流程檔案
 echo -e "${BLUE}🔄 安裝工作流程檔案...${NC}"
 mkdir -p "$BMAD_CORE_PATH/workflows"
-cp "workflows/bdd-development.md" "$BMAD_CORE_PATH/workflows/"
+cp "$SOURCE_DIR/workflows/bdd-development.md" "$BMAD_CORE_PATH/workflows/"
 echo -e "${GREEN}✅ BDD 工作流程已安裝${NC}"
 
 # 安裝步驟 4: 複製模板檔案
 echo -e "${BLUE}📄 安裝模板檔案...${NC}"
-mkdir -p "$TARGET_PROJECT/templates"
-cp "templates/bdd-story-template.md" "$TARGET_PROJECT/templates/"
-[ -f "templates/bdd-test-template.md" ] && cp "templates/bdd-test-template.md" "$TARGET_PROJECT/templates/"
+mkdir -p "$BMAD_CORE_PATH/templates"
+cp "$SOURCE_DIR/templates/bdd-story-template.md" "$BMAD_CORE_PATH/templates/"
+[ -f "$SOURCE_DIR/templates/decision-table-template.md" ] && cp "$SOURCE_DIR/templates/decision-table-template.md" "$BMAD_CORE_PATH/templates/"
 echo -e "${GREEN}✅ BDD 模板檔案已安裝${NC}"
 
 # 安裝步驟 5: 複製適配器檔案
 echo -e "${BLUE}🔧 安裝適配器檔案...${NC}"
 mkdir -p "$BMAD_CORE_PATH/adapters"
-cp "adapters/bmad-adapter.md" "$BMAD_CORE_PATH/adapters/"
+cp "$SOURCE_DIR/adapters/bmad-adapter.md" "$BMAD_CORE_PATH/adapters/"
 echo -e "${GREEN}✅ 版本適配器已安裝${NC}"
 
 # 安裝步驟 6: 安裝擴展配置
 echo -e "${BLUE}⚙️ 配置擴展設定...${NC}"
-cp ".bmad-extension.yaml" "$TARGET_PROJECT/"
-cp "config.yaml" "$TARGET_PROJECT/"
+cp "$SOURCE_DIR/.bmad-extension.yaml" "$TARGET_PROJECT/"
+cp "$SOURCE_DIR/config.yaml" "$TARGET_PROJECT/"
 
 # 根據偵測到的 BMad 版本調整配置
 if [ "$BMAD_VERSION" != "unknown" ]; then
@@ -175,15 +186,21 @@ fi
 
 echo -e "${GREEN}✅ 擴展配置已安裝${NC}"
 
-# 檢查 Claude Code 安裝
-echo -e "${BLUE}🔍 檢查 Claude Code 安裝...${NC}"
+# 安裝 Claude Code 整合檔案
+echo -e "${BLUE}⚡ 安裝 Claude Code 整合檔案...${NC}"
 
+# 安裝到 .claude/commands/BMad/agents/ (直接代理人載入)
+CLAUDE_AGENTS_PATH="$TARGET_PROJECT/.claude/commands/BMad/agents"
+mkdir -p "$CLAUDE_AGENTS_PATH"
+cp "$SOURCE_DIR/agents/bdd-sm.md" "$CLAUDE_AGENTS_PATH/"
+echo -e "${GREEN}✅ 代理人已安裝到 .claude 目錄${NC}"
+
+# 檢查 Claude Code 安裝
 CLAUDE_CODE_INSTALLED=false
 CLAUDE_COMMANDS_PATH=""
 
 # 檢查常見的 Claude Code 安裝路徑
 POSSIBLE_CLAUDE_PATHS=(
-    "$TARGET_PROJECT/.claude/commands/BMad/agents"
     "$HOME/.claude/commands/BMad/agents"
     "$HOME/.config/claude/commands/BMad/agents"
 )
@@ -198,12 +215,11 @@ for path in "${POSSIBLE_CLAUDE_PATHS[@]}"; do
 done
 
 if [ "$CLAUDE_CODE_INSTALLED" = false ]; then
-    echo -e "${YELLOW}ℹ️  未檢測到 Claude Code。跳過 Claude Code 斜線命令安裝。${NC}"
-    echo -e "${YELLOW}   BDD 擴展仍可通過 *agent bdd-sm 命令使用。${NC}"
+    echo -e "${YELLOW}ℹ️  未檢測到 Claude Code，但 .claude 代理人檔案已安裝${NC}"
 else
     # 安裝 Claude Code 斜線命令
     echo -e "${BLUE}⚡ 安裝 Claude Code 斜線命令...${NC}"
-    SOURCE_CLAUDE_COMMAND="claude-commands/bdd-sm.md"
+    SOURCE_CLAUDE_COMMAND="$SOURCE_DIR/claude-commands/bdd-sm.md"
     
     if [ -f "$SOURCE_CLAUDE_COMMAND" ]; then
         cp "$SOURCE_CLAUDE_COMMAND" "$CLAUDE_COMMANDS_PATH/"
@@ -232,7 +248,7 @@ echo -e "${GREEN}✅ 專案結構已建立${NC}"
 echo -e "${BLUE}💬 安裝 Copilot chatmode 檔案...${NC}"
 CHATMODES_PATH="$TARGET_PROJECT/.github/chatmodes"
 mkdir -p "$CHATMODES_PATH"
-SOURCE_CHATMODE="chatmodes/bdd-sm.chatmode.md"
+SOURCE_CHATMODE="$SOURCE_DIR/chatmodes/bdd-sm.chatmode.md"
 
 if [ -f "$SOURCE_CHATMODE" ]; then
     cp "$SOURCE_CHATMODE" "$CHATMODES_PATH/"
@@ -250,8 +266,16 @@ VERIFICATION_PASSED=true
 # 檢查關鍵檔案是否存在
 REQUIRED_FILES=(
     "$BMAD_CORE_PATH/agents/bdd-sm.md"
+    "$TARGET_PROJECT/.claude/commands/BMad/agents/bdd-sm.md"
     "$BMAD_CORE_PATH/tasks/create-bdd-story.md"
+    "$BMAD_CORE_PATH/tasks/bdd-integration.md"
+    "$BMAD_CORE_PATH/tasks/sync-bdd-from-dt.md"
+    "$BMAD_CORE_PATH/tasks/analyze-coverage.md"
+    "$BMAD_CORE_PATH/tasks/validate-next-story.md"
+    "$BMAD_CORE_PATH/tasks/validate-story-consistency.md"
     "$BMAD_CORE_PATH/workflows/bdd-development.md"
+    "$BMAD_CORE_PATH/templates/bdd-story-template.md"
+    "$BMAD_CORE_PATH/templates/decision-table-template.md"
     "$TARGET_PROJECT/.bmad-extension.yaml"
 )
 

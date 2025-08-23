@@ -1,13 +1,13 @@
 name: "BDD Story-Driven Development Extension"
-version: "1.0.0"
+version: "1.1.0"
 description: "整合完整的 BDD 工作流程到 BMad 開發環境"
 author: "Your Name"
 license: "MIT"
 
 # BMad 相容性
 compatibility:
-  bmad_versions: ["4.x", "5.x"]
-  tested_versions: ["4.1.0", "4.2.0"]
+  bmad_versions: ["4.x", "5.x", "6.x"]
+  tested_versions: ["4.1.0", "4.2.0", "6.0.0"]
   
 # 擴展提供的資源
 provides:
@@ -23,6 +23,18 @@ provides:
     - name: "bdd-integration"
       description: "BMad 與 BDD 流程整合任務"
       file: "tasks/bdd-integration.md"
+    - name: "analyze-coverage"
+      description: "分析 BDD 場景覆蓋率"
+      file: "tasks/analyze-coverage.md"
+    - name: "sync-bdd-from-dt"
+      description: "從決策表同步 BDD 場景"
+      file: "tasks/sync-bdd-from-dt.md"
+    - name: "validate-next-story"
+      description: "驗證下一個 Story 的完整性"
+      file: "tasks/validate-next-story.md"
+    - name: "validate-story-consistency"
+      description: "檢查 BDD 場景與 Decision Table 一致性"
+      file: "tasks/validate-story-consistency.md"
   
   workflows:
     - name: "bdd-development"
@@ -33,9 +45,9 @@ provides:
     - name: "bdd-story-template"
       description: "BDD Story 模板"
       file: "templates/bdd-story-template.md"
-    - name: "bdd-test-template"
-      description: "BDD 測試檔案模板"
-      file: "templates/bdd-test-template.md"
+    - name: "decision-table-template"
+      description: "決策表模板"
+      file: "templates/decision-table-template.md"
 
 # 依賴的 BMad 核心組件
 dependencies:
